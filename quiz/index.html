@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار المراجعة - التاريخ والجغرافيا</title>
+<style>
+  :root{
+    --navy:#1b3a5c; --navy-bg:#eaf1f8;
+    --brown:#8a5a2b; --brown-bg:#faf1e6;
+    --green:#1f7a52; --green-bg:#e8f6ef;
+    --red:#b0303f;
+    --bg:#f4f6f8; --ink:#222; --muted:#666;
+  }
+  *{box-sizing:border-box}
+  body{
+    font-family:"Segoe UI","Tahoma","Cairo",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); margin:0; padding:20px;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  h1{text-align:center;color:var(--navy);font-size:24px;margin-bottom:2px}
+  p.sub{text-align:center;color:var(--muted);margin-top:0;font-size:14px;margin-bottom:18px}
+
+  .modebar{display:flex;justify-content:center;gap:10px;margin-bottom:18px}
+  .modebtn{
+    padding:8px 18px;border-radius:999px;border:2px solid var(--navy);background:#fff;color:var(--navy);
+    font-weight:700;cursor:pointer;font-size:14px;transition:.15s;
+  }
+  .modebtn.active{background:var(--navy);color:#fff}
+
+  .statrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;color:var(--muted)}
+  .progress{flex:1;height:8px;background:#e0e0e0;border-radius:6px;margin:0 12px;overflow:hidden}
+  .progress-fill{height:100%;background:var(--green);width:0%;transition:width .3s}
+  .score{font-weight:700;color:var(--green)}
+
+  .card{
+    background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);
+    padding:24px;margin-bottom:16px;min-height:200px;
+  }
+  .badge{
+    display:inline-block;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;margin-bottom:12px;
+  }
+  .badge.hist{background:var(--brown)}
+  .badge.geo{background:var(--navy)}
+
+  .prompt{font-size:18px;font-weight:700;margin-bottom:18px;line-height:1.6}
+
+  .options{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    text-align:right;padding:12px 16px;border-radius:10px;border:2px solid #ddd;background:#fafafa;
+    font-size:15.5px;cursor:pointer;transition:.15s;
+  }
+  .opt:hover{border-color:var(--navy)}
+  .opt.correct{background:var(--green-bg);border-color:var(--green);color:#0d4a30;font-weight:700}
+  .opt.wrong{background:#fbeaec;border-color:var(--red);color:#7a1f29;font-weight:700}
+  .opt.disabled{pointer-events:none;opacity:.75}
+
+  .explain{
+    margin-top:16px;padding:12px 16px;border-radius:10px;background:var(--navy-bg);border:1px solid #c7d8e8;
+    font-size:14.5px;line-height:1.6;display:none;
+  }
+  .explain.show{display:block}
+  .hint-btn{
+    margin-top:10px;background:none;border:none;color:var(--brown);font-size:13.5px;cursor:pointer;text-decoration:underline;
+    padding:0;
+  }
+  .hint-text{margin-top:6px;font-size:13.5px;color:var(--muted);display:none}
+  .hint-text.show{display:block}
+
+  .navrow{display:flex;justify-content:space-between;margin-top:18px}
+  .btn{
+    padding:10px 22px;border-radius:10px;border:none;background:var(--navy);color:#fff;font-weight:700;
+    cursor:pointer;font-size:15px;
+  }
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.secondary{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+
+  /* Flashcard mode */
+  .flashcard{
+    background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);
+    padding:28px;min-height:220px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;
+    align-items:center;text-align:center;
+  }
+  .flashcard .face-label{font-size:12px;color:var(--muted);margin-bottom:10px}
+  .flashcard .main-text{font-size:18px;font-weight:700;line-height:1.6}
+  .flashcard .answer-text{font-size:16px;color:var(--green);font-weight:700;margin-top:14px}
+  .flashcard .explain-text{font-size:14px;color:var(--muted);margin-top:10px}
+  .flip-hint{text-align:center;color:#999;font-size:12.5px;margin-top:10px}
+
+  .final{display:none;text-align:center}
+  .final h2{color:var(--green);font-size:28px}
+  .final p{font-size:16px;color:var(--muted)}
+
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎯 اختبار المراجعة</h1>
+  <p class="sub">التاريخ والجغرافيا — آسيا وأوروبا والحضارات القديمة</p>
+
+  <div class="modebar">
+    <button class="modebtn active" id="btn-quiz" onclick="setMode('quiz')">📝 اختبار</button>
+    <button class="modebtn" id="btn-flash" onclick="setMode('flash')">🔄 بطاقات مراجعة</button>
+  </div>
+
+  <!-- QUIZ MODE -->
+  <div id="quiz-area">
+    <div class="statrow">
+      <span id="q-counter">سؤال 1 من 25</span>
+      <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+      <span class="score">✅ <span id="score-count">0</span></span>
+    </div>
+
+    <div class="card" id="quiz-card">
+      <span class="badge" id="q-badge">تاريخ</span>
+      <div class="prompt" id="q-prompt"></div>
+      <div class="options" id="q-options"></div>
+      <button class="hint-btn" id="hint-btn" onclick="toggleHint()">💡 عايز تلميح؟</button>
+      <div class="hint-text" id="hint-text"></div>
+      <div class="explain" id="q-explain"></div>
+    </div>
+
+    <div class="navrow">
+      <button class="btn secondary" onclick="restartQuiz()">🔁 ابدأ من جديد</button>
+      <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>التالي ◀</button>
+    </div>
+
+    <div class="final" id="final-screen">
+      <h2 id="final-score"></h2>
+      <p id="final-msg"></p>
+      <button class="btn" onclick="restartQuiz()">🔁 حاول تاني</button>
+    </div>
+  </div>
+
+  <!-- FLASHCARD MODE -->
+  <div id="flash-area" class="hidden">
+    <div class="statrow">
+      <span id="f-counter">بطاقة 1 من 25</span>
+      <div class="progress"><div class="progress-fill" id="f-progress-fill"></div></div>
+      <span></span>
+    </div>
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="face-label" id="face-label">اسأل نفسك 👇 (دوس للإجابة)</div>
+      <div class="main-text" id="flash-main"></div>
+      <div class="answer-text hidden" id="flash-answer"></div>
+      <div class="explain-text hidden" id="flash-explain"></div>
+    </div>
+    <div class="flip-hint">دوس على الكارت لقلبه وتشوف الإجابة</div>
+    <div class="navrow">
+      <button class="btn secondary" onclick="prevCard()">▶ السابق</button>
+      <button class="btn" onclick="nextCard()">التالي ◀</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+{cat:"hist",prompt:"من هو الملك السومري الذي وضع أول قانون مدوّن في العراق؟",options:["أورنمو","سرجون الأول","حمورابي","سرجون الثاني"],correct:0,explain:"أورنمو هو الملك السومري الذي وضع أول قانون مدوّن في بلاد العراق القديم.",hint:"اسمه يبدأ بحرف الألف، وهو سومري وليس بابليًا."},
+{cat:"hist",prompt:"من استطاع السيطرة على المدن السومرية وتوحيدها وأسس الحضارة الأكادية؟",options:["سرجون الأول","أورنمو","حمورابي","سلوقس"],correct:0,explain:"سرجون الأول وحّد المدن السومرية تحت حكمه وأسس الحضارة الأكادية.",hint:"اسمه مشابه لاسم ملك آشوري آخر، لكنه الأول."},
+{cat:"hist",prompt:"من أشهر ملوك الحضارة البابلية الأولى الذي أقام إمبراطورية عظيمة؟",options:["حمورابي","سرجون الثاني","دقلديانوس","أوكتافيوس"],correct:0,explain:"حمورابي أشهر ملوك الحضارة البابلية الأولى، واشتهر بقانونه الشهير وإمبراطوريته العظيمة.",hint:"له قانون شهير محفوظ على مسلة حجرية."},
+{cat:"hist",prompt:"من اشتهر من ملوك الحضارة الآشورية بإنجازاته الحربية؟",options:["سرجون الثاني","حمورابي","تراجان","فيليب الثاني المقدوني"],correct:0,explain:"سرجون الثاني هو أشهر ملوك الحضارة الآشورية واشتهر بإنجازاته الحربية.",hint:"اسمه فيه رقم 2، وهو آشوري."},
+{cat:"hist",prompt:"ما أشهر معبودات بلاد العراق القديم؟",options:["عشتار","بعل","سرابيس","زيوس"],correct:0,explain:"عشتار من أشهر معبودات بلاد العراق القديم.",hint:"اسم مؤنث يبدأ بحرف العين."},
+{cat:"hist",prompt:"ما أشهر معبودات بلاد فينيقيا قديمًا؟",options:["بعل","عشتار","سرابيس","زيوس"],correct:0,explain:"بعل أشهر معبودات بلاد فينيقيا قديمًا.",hint:"اسم ثلاثي الحروف."},
+{cat:"hist",prompt:"أي ملك مصري استعان بالبحارة الفينيقيين للدوران حول قارة أفريقيا؟",options:["نخاو الثاني","تحتمس الثالث","رمسيس الثاني","إخناتون"],correct:0,explain:"نخاو الثاني هو الملك المصري الذي استعان بالبحارة الفينيقيين للدوران حول قارة أفريقيا.",hint:"اسمه فيه رقم 2 ويبدأ بحرف النون."},
+{cat:"hist",prompt:"من أسس الدولة السلوقية في العراق وفينيقيا بعد وفاة الإسكندر الأكبر؟",options:["سلوقس","بطليموس الأول","أوكتافيوس","تراجان"],correct:0,explain:"سلوقس أسس الدولة السلوقية في العراق وفينيقيا بعد وفاة الإسكندر الأكبر.",hint:"اسم الدولة مشتق من اسمه مباشرة."},
+{cat:"hist",prompt:"من أشهر ملكات حضارة سبأ التي ورد ذكرها في القرآن مع سيدنا سليمان؟",options:["بلقيس","كليوباترا السابعة","ذو نواس","عشتار"],correct:0,explain:"بلقيس أشهر ملكات حضارة سبأ، ووردت قصتها في القرآن الكريم مع سيدنا سليمان.",hint:"اسمها يرتبط بمملكة سبأ في اليمن."},
+{cat:"hist",prompt:"أي ملك من ملوك حمير اضطهد المسيحيين وهُزم على يد ملك الحبشة؟",options:["ذو نواس","سيف بن ذي يزن","بلقيس","سلوقس"],correct:0,explain:"ذو نواس اضطهد المسيحيين، وتمت هزيمته على يد ملك الحبشة (أكسوم).",hint:"اسمه يبدأ بـ 'ذو'."},
+{cat:"hist",prompt:"من الأمير اليمني الذي طلب المساعدة من الفرس لتخليص اليمن من حكم الأحباش؟",options:["سيف بن ذي يزن","ذو نواس","معاوية بن أبي سفيان","هارون الرشيد"],correct:0,explain:"سيف بن ذي يزن هو الأمير اليمني الذي استعان بالفرس لتخليص اليمن من حكم الأحباش.",hint:"اسمه مركب ويحتوي على كلمة 'سيف'."},
+{cat:"hist",prompt:"من أسس الدولة الأموية وجعل دمشق عاصمة لها؟",options:["معاوية بن أبي سفيان","هارون الرشيد","سيف بن ذي يزن","سلوقس"],correct:0,explain:"معاوية بن أبي سفيان أسس الدولة الأموية وجعل دمشق عاصمتها، وهو أيضًا من أدخل نظام الوراثة وولاية العهد.",hint:"نفس الشخص بنى سدًا في المدينة المنورة أيضًا."},
+{cat:"hist",prompt:"من الخليفة العباسي الذي اهتم بالعلم وأنشأ بيت الحكمة في بغداد؟",options:["هارون الرشيد","معاوية بن أبي سفيان","قسطنطين الأول","أوكتافيوس"],correct:0,explain:"هارون الرشيد الخليفة العباسي الذي اهتم بالعلم وأنشأ بيت الحكمة في بغداد.",hint:"عاصمته بغداد وليست دمشق."},
+{cat:"hist",prompt:"من قاد حملة عسكرية ضد الفرس ودخل مصر عام 332 ق.م؟",options:["الإسكندر الأكبر","فيليب الثاني المقدوني","بطليموس الأول","أوكتافيوس"],correct:0,explain:"الإسكندر الأكبر قاد حملة عسكرية ضد الفرس ودخل مصر عام 332 ق.م.",hint:"هو أيضًا من بنى مدينة الإسكندرية وقسّم إمبراطوريته بين قواده بعد وفاته."},
+{cat:"hist",prompt:"من حكم مصر بعد وفاة الإسكندر الأكبر وأسس دولة البطالمة؟",options:["بطليموس الأول","بطليموس الثاني","بطليموس الثالث","كليوباترا السابعة"],correct:0,explain:"بطليموس الأول حكم مصر بعد وفاة الإسكندر الأكبر وأسس دولة البطالمة.",hint:"هو أول من يحمل هذا الاسم في السلسلة."},
+{cat:"hist",prompt:"من آخر ملوك دولة البطالمة التي انتهت حياتها بعد معركة أكتيوم البحرية؟",options:["كليوباترا السابعة","بطليموس الأول","بطليموس الثاني","سرابيس"],correct:0,explain:"كليوباترا السابعة آخر ملوك دولة البطالمة، وانتهت حياتها بعد معركة أكتيوم البحرية.",hint:"اسمها الوحيد بين الخيارات الذي ليس 'بطليموس'."},
+{cat:"hist",prompt:"من أول إمبراطور روماني بدأ به العصر الإمبراطوري؟",options:["أوكتافيوس","تراجان","دقلديانوس","قسطنطين الأول"],correct:0,explain:"أوكتافيوس أول إمبراطور روماني بدأ به العصر الإمبراطوري.",hint:"ليس هو من اضطهد المسيحيين ولا من اعتنقها."},
+{cat:"hist",prompt:"أي إمبراطور روماني اضطهد المسيحيين بشدة حتى عُرف عصره بعصر الشهداء (284م)؟",options:["دقلديانوس","قسطنطين الأول","تراجان","أوكتافيوس"],correct:0,explain:"دقلديانوس اضطهد المسيحيين بشدة، وعُرف عصره بعصر الشهداء عام 284م.",hint:"عكس هذا الإمبراطور تمامًا هو من اعتنق المسيحية لاحقًا."},
+{cat:"hist",prompt:"من أول إمبراطور روماني اعتنق المسيحية وأسس مدينة القسطنطينية؟",options:["قسطنطين الأول","دقلديانوس","أوكتافيوس","تراجان"],correct:0,explain:"قسطنطين الأول أول إمبراطور روماني اعتنق المسيحية، وأصدر مرسوم ميلان، وأسس مدينة القسطنطينية.",hint:"المدينة التي أسسها تحمل جزءًا من اسمه."},
+{cat:"hist",prompt:"من أسس مدرسة الإسكندرية اللاهوتية وأول كنيسة بالإسكندرية؟",options:["القديس مرقس","القديس أنطونيوس","قسطنطين الأول","بطليموس الثاني"],correct:0,explain:"القديس مرقس دخل مصر بالمسيحية في منتصف القرن الأول الميلادي، وأسس مدرسة الإسكندرية اللاهوتية وأول كنيسة بالإسكندرية.",hint:"غير الذي أسس الرهبنة في مصر."},
+{cat:"hist",prompt:"من العالم الصيني الذي اخترع الورق؟",options:["تساي لون","هارون الرشيد","كونفوشيوس","سلوقس"],correct:0,explain:"تساي لون العالم الصيني الذي قام باختراع الورق.",hint:"اسمه صيني مكوّن من كلمتين قصيرتين."},
+{cat:"geo",prompt:"ما أعلى هضبة في العالم، وتقع في وسط قارة آسيا؟",options:["هضبة التبت","هضبة الدكن","هضبة المزيتا","هضبة فرنسا الوسطى"],correct:0,explain:"هضبة التبت أعلى هضاب العالم وتعرف بسقف العالم، وتقع في وسط قارة آسيا.",hint:"تُعرف أيضًا باسم 'سقف العالم'."},
+{cat:"geo",prompt:"عند أي مضيق تقترب قارة آسيا من قارة أفريقيا؟",options:["مضيق باب المندب","مضيق البوسفور","مضيق بيرينج","مضيق الدردنيل"],correct:0,explain:"تقترب قارة آسيا من قارة أفريقيا عند مضيق باب المندب.",hint:"نفس المضيق يفصل اليمن عن القرن الأفريقي."},
+{cat:"geo",prompt:"عند أي مضيقين تقترب قارة آسيا من قارة أوروبا؟",options:["مضيقي البوسفور والدردنيل","مضيق باب المندب","مضيق بيرينج","مضيق جبل طارق"],correct:0,explain:"تقترب قارة آسيا من قارة أوروبا عند مضيقي البوسفور والدردنيل، وهما يطلان على تركيا.",hint:"كلا المضيقين قريبان من تركيا."},
+{cat:"geo",prompt:"ما السد اليمني الذي يُعد من أعظم الإنجازات الهندسية في حضارة اليمن القديمة؟",options:["سد مأرب","السد العالي","قناة سيزوستريس","الزاقورات"],correct:0,explain:"سد مأرب أقامته حضارة سبأ، وهو من أعظم الإنجازات الهندسية في اليمن القديم.",hint:"اسمه مرتبط باسم مدينة مأرب عاصمة سبأ."}
+];
+
+let order = [...Array(questions.length).keys()];
+let current = 0, score = 0, answered = false;
+
+function catLabel(c){ return c==="hist" ? "تاريخ" : "جغرافيا"; }
+function catClass(c){ return c==="hist" ? "hist" : "geo"; }
+
+function renderQuiz(){
+  const q = questions[order[current]];
+  document.getElementById('q-counter').textContent = `سؤال ${current+1} من ${questions.length}`;
+  document.getElementById('progress-fill').style.width = `${(current/questions.length)*100}%`;
+  document.getElementById('score-count').textContent = score;
+  const badge = document.getElementById('q-badge');
+  badge.textContent = catLabel(q.cat);
+  badge.className = 'badge ' + catClass(q.cat);
+  document.getElementById('q-prompt').textContent = q.prompt;
+  const optWrap = document.getElementById('q-options');
+  optWrap.innerHTML = '';
+  q.options.forEach((opt,i)=>{
+    const div = document.createElement('div');
+    div.className = 'opt';
+    div.textContent = opt;
+    div.onclick = ()=>selectOption(i);
+    optWrap.appendChild(div);
+  });
+  document.getElementById('q-explain').className = 'explain';
+  document.getElementById('q-explain').textContent = '';
+  document.getElementById('hint-text').className = 'hint-text';
+  document.getElementById('hint-text').textContent = q.hint;
+  document.getElementById('hint-btn').style.display = 'inline-block';
+  document.getElementById('next-btn').disabled = true;
+  answered = false;
+  document.getElementById('quiz-card').classList.remove('hidden');
+  document.getElementById('final-screen').style.display = 'none';
+}
+
+function selectOption(i){
+  if(answered) return;
+  answered = true;
+  const q = questions[order[current]];
+  const opts = document.querySelectorAll('#q-options .opt');
+  opts.forEach((el,idx)=>{
+    el.classList.add('disabled');
+    if(idx===q.correct) el.classList.add('correct');
+    else if(idx===i) el.classList.add('wrong');
+  });
+  if(i===q.correct) score++;
+  document.getElementById('score-count').textContent = score;
+  const ex = document.getElementById('q-explain');
+  ex.textContent = '💡 ' + q.explain;
+  ex.className = 'explain show';
+  document.getElementById('hint-btn').style.display = 'none';
+  document.getElementById('next-btn').disabled = false;
+}
+
+function toggleHint(){
+  document.getElementById('hint-text').classList.toggle('show');
+}
+
+function nextQuestion(){
+  current++;
+  if(current >= questions.length){
+    showFinal();
+  } else {
+    renderQuiz();
+  }
+}
+
+function showFinal(){
+  document.getElementById('quiz-card').classList.add('hidden');
+  document.querySelector('#quiz-area .navrow').style.display='none';
+  const fs = document.getElementById('final-screen');
+  fs.style.display = 'block';
+  document.getElementById('progress-fill').style.width = '100%';
+  const pct = Math.round((score/questions.length)*100);
+  document.getElementById('final-score').textContent = `النتيجة: ${score} من ${questions.length} (${pct}%)`;
+  let msg = pct>=85 ? '🌟 ممتاز جدًا! جاهز تمامًا للامتحان.' : pct>=60 ? '👍 كويس! راجع الأسئلة اللي غلطت فيها مرة كمان.' : '💪 يلا نراجع تاني بوضع البطاقات، وهتتحسن أكيد!';
+  document.getElementById('final-msg').textContent = msg;
+}
+
+function restartQuiz(){
+  order = [...Array(questions.length).keys()];
+  current = 0; score = 0;
+  document.querySelector('#quiz-area .navrow').style.display='flex';
+  renderQuiz();
+}
+
+/* Flashcards */
+let fCurrent = 0, flipped = false;
+
+function renderFlash(){
+  const q = questions[fCurrent];
+  document.getElementById('f-counter').textContent = `بطاقة ${fCurrent+1} من ${questions.length}`;
+  document.getElementById('f-progress-fill').style.width = `${((fCurrent+1)/questions.length)*100}%`;
+  flipped = false;
+  document.getElementById('face-label').textContent = 'اسأل نفسك 👇 (دوس للإجابة)';
+  document.getElementById('flash-main').textContent = q.prompt;
+  document.getElementById('flash-answer').classList.add('hidden');
+  document.getElementById('flash-explain').classList.add('hidden');
+}
+
+function flipCard(){
+  const q = questions[fCurrent];
+  flipped = !flipped;
+  if(flipped){
+    document.getElementById('face-label').textContent = 'الإجابة ✅';
+    document.getElementById('flash-answer').textContent = q.options[q.correct];
+    document.getElementById('flash-explain').textContent = q.explain;
+    document.getElementById('flash-answer').classList.remove('hidden');
+    document.getElementById('flash-explain').classList.remove('hidden');
+  } else {
+    document.getElementById('face-label').textContent = 'اسأل نفسك 👇 (دوس للإجابة)';
+    document.getElementById('flash-answer').classList.add('hidden');
+    document.getElementById('flash-explain').classList.add('hidden');
+  }
+}
+
+function nextCard(){
+  fCurrent = (fCurrent+1) % questions.length;
+  renderFlash();
+}
+function prevCard(){
+  fCurrent = (fCurrent-1+questions.length) % questions.length;
+  renderFlash();
+}
+
+function setMode(mode){
+  document.getElementById('btn-quiz').classList.toggle('active', mode==='quiz');
+  document.getElementById('btn-flash').classList.toggle('active', mode==='flash');
+  document.getElementById('quiz-area').classList.toggle('hidden', mode!=='quiz');
+  document.getElementById('flash-area').classList.toggle('hidden', mode!=='flash');
+  if(mode==='flash') renderFlash();
+}
+
+renderQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>درس تفاعلي - خرائط آسيا وأوروبا</title>
+<style>
+  *{box-sizing:border-box}
+  body{
+    font-family:"Segoe UI","Tahoma","Cairo",Arial,sans-serif;
+    background:#f4f6f8; color:#222; margin:0; padding:18px;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  h1{text-align:center;color:#1b3a5c;font-size:23px;margin-bottom:2px}
+  p.sub{text-align:center;color:#666;margin-top:0;font-size:13.5px;margin-bottom:16px}
+
+  .tabbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px}
+  .tabbtn{
+    padding:8px 14px;border-radius:999px;border:2px solid #ccc;background:#fff;color:#444;
+    font-size:13px;font-weight:700;cursor:pointer;transition:.15s;
+  }
+  .tabbtn.active{color:#fff}
+
+  .section{display:none}
+  .section.active{display:block}
+
+  .section-head{
+    border-radius:12px;color:#fff;padding:12px 18px;font-size:18px;font-weight:700;margin-bottom:14px;
+    text-align:center;
+  }
+
+  .img-wrap{text-align:center;margin-bottom:14px}
+  .img-wrap img{max-width:100%;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+
+  .modebar{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
+  .modebtn{
+    padding:7px 16px;border-radius:999px;border:2px solid #999;background:#fff;color:#444;
+    font-weight:700;cursor:pointer;font-size:13.5px;
+  }
+  .modebtn.active{background:#333;color:#fff;border-color:#333}
+
+  .learn-area, .quiz-area{display:none}
+  .learn-area.active, .quiz-area.active{display:block}
+
+  .numgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+  .numbtn{
+    width:42px;height:42px;border-radius:50%;border:2px solid #999;background:#fff;color:#333;
+    font-weight:800;font-size:15px;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;
+  }
+  .numbtn.learned{background:#1f7a52;color:#fff;border-color:#1f7a52}
+  .numbtn.active-num{box-shadow:0 0 0 3px rgba(27,58,92,.3)}
+
+  .reveal-panel{
+    min-height:70px;background:#fff;border-radius:12px;padding:14px 18px;box-shadow:0 1px 6px rgba(0,0,0,.08);
+    font-size:15.5px;text-align:center;line-height:1.7;
+  }
+  .reveal-panel .num-chip{
+    display:inline-block;width:28px;height:28px;border-radius:50%;background:#1b3a5c;color:#fff;
+    font-weight:800;line-height:28px;margin-left:8px;
+  }
+  .progress-line{text-align:center;color:#666;font-size:13px;margin-top:10px}
+
+  .qcard{
+    background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:20px;margin-bottom:12px;
+  }
+  .qprompt{font-size:16px;font-weight:700;margin-bottom:14px;text-align:center}
+  .qopts{display:flex;flex-direction:column;gap:9px}
+  .qopt{
+    padding:10px 14px;border-radius:9px;border:2px solid #ddd;background:#fafafa;font-size:14.5px;cursor:pointer;
+  }
+  .qopt.correct{background:#e8f6ef;border-color:#1f7a52;color:#0d4a30;font-weight:700}
+  .qopt.wrong{background:#fbeaec;border-color:#b0303f;color:#7a1f29;font-weight:700}
+  .qopt.disabled{pointer-events:none;opacity:.8}
+  .qstat{display:flex;justify-content:space-between;font-size:13.5px;color:#666;margin-bottom:8px}
+  .qnav{display:flex;justify-content:space-between}
+  .btn{padding:9px 18px;border-radius:9px;border:none;background:#1b3a5c;color:#fff;font-weight:700;cursor:pointer;font-size:14px}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.secondary{background:#fff;color:#1b3a5c;border:2px solid #1b3a5c}
+  .qfinal{text-align:center;display:none}
+  .qfinal h3{color:#1f7a52;font-size:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🗺️ درس تفاعلي: خرائط آسيا وأوروبا</h1>
+  <p class="sub">دوس على الأرقام وتعلّم، بعدين اختبر نفسك في كل خريطة</p>
+
+  <div class="tabbar" id="tabbar"></div>
+  <div id="sections-wrap"></div>
+</div>
+
+<script>
+const sections = [
+  {id:"asia", title:"تضاريس آسيا", color:"#1b3a5c", image:"images/asia_terrain.jpg", items:[
+    {n:1,l:"جبال الهيمالايا"},{n:2,l:"هضبة التبت"},{n:3,l:"هضبة الدكن"},{n:4,l:"هضبة شبه الجزيرة العربية"},
+    {n:5,l:"سهول سيبيريا"},{n:6,l:"نهر أوب"},{n:7,l:"نهر ينسي"},{n:8,l:"نهر لينا"},
+    {n:9,l:"سهل الصين"},{n:10,l:"نهر اليانجتسي"},{n:11,l:"سهل منشوريا"},{n:12,l:"نهر أمور"},
+    {n:13,l:"نهر دجلة"},{n:14,l:"نهر الفرات"},{n:15,l:"نهر السند"},{n:16,l:"جزيرة سريلانكا"},
+    {n:17,l:"أرخبيل اليابان"},{n:18,l:"أرخبيل إندونيسيا"},{n:19,l:"أرخبيل الفلبين"}
+  ]},
+  {id:"grass", title:"الحشائش والصحاري", color:"#13807e", image:"images/grass_desert.jpg", items:[
+    {n:1,l:"حشائش حارة (سافانا)"},{n:2,l:"حشائش معتدلة (استبس)"},{n:3,l:"حشائش معتدلة (استبس)"},
+    {n:4,l:"حشائش باردة (تندرا)"},{n:5,l:"حشائش باردة (تندرا)"},{n:6,l:"صحراء حارة"},
+    {n:7,l:"صحراء معتدلة"},{n:8,l:"صحراء باردة"},{n:9,l:"صحراء باردة"}
+  ]},
+  {id:"europe", title:"تضاريس أوروبا", color:"#3b4aa8", image:"images/europe_terrain.jpg", items:[
+    {n:1,l:"جبال الألب"},{n:2,l:"جبال البرانس"},{n:3,l:"جبال الأورال"},{n:4,l:"هضبة المزيتا"},
+    {n:5,l:"هضبة فرنسا الوسطى"},{n:6,l:"السهل الأوروبي العظيم"},{n:7,l:"نهر الفولجا"},
+    {n:8,l:"نهر الدانوب"},{n:9,l:"نهر الراين"},{n:10,l:"جبال الألب الدينارية"},{n:11,l:"جبال القوقاز"}
+  ]},
+  {id:"minerals", title:"دول المعادن", color:"#1f7a52", image:"images/minerals.jpg", items:[
+    {n:1,l:"الصين",d:"أولى دول آسيا في إنتاج الحديد والنحاس والبوكسيت، ويأتي معظم إنتاج القارة من المنجنيز منها."},
+    {n:2,l:"الهند",d:"من أهم الدول المنتجة للكروم، ويأتي معظم إنتاج القارة من المنجنيز منها."},
+    {n:3,l:"كازاخستان",d:"أولى دول آسيا في إنتاج اليورانيوم."},
+    {n:4,l:"تركيا",d:"من أهم دول آسيا المنتجة للكروم."},
+    {n:5,l:"إندونيسيا",d:"أولى دول آسيا في إنتاج النيكل."},
+    {n:6,l:"روسيا",d:"أولى دول أوروبا في إنتاج النيكل، ومعظم إنتاج أوروبا من الحديد والبوكسيت واليورانيوم وأكثر من نصف النحاس."},
+    {n:7,l:"فنلندا",d:"أولى دول أوروبا في إنتاج الكروم."},
+    {n:8,l:"أوكرانيا",d:"يأتي منها معظم إنتاج أوروبا من المنجنيز والتيتانيوم."},
+    {n:9,l:"النرويج",d:"يأتي منها معظم إنتاج أوروبا من التيتانيوم."}
+  ]},
+  {id:"energy", title:"دول الطاقة", color:"#c9641c", image:"images/energy.jpg", items:[
+    {n:1,l:"السعودية",d:"تتصدر دول آسيا في إنتاج البترول."},
+    {n:2,l:"إيران",d:"تتصدر دول آسيا في إنتاج الغاز الطبيعي."},
+    {n:3,l:"الصين",d:"أولى دول العالم في إنتاج الفحم والطاقة الشمسية وطاقة الرياح، وأولى آسيا في الكهرومائية."},
+    {n:4,l:"ألمانيا",d:"أولى دول أوروبا في إنتاج طاقة الرياح والطاقة الشمسية."},
+    {n:5,l:"النرويج",d:"من أهم دول أوروبا في إنتاج الغاز الطبيعي."},
+    {n:6,l:"بريطانيا",d:"من دول غرب أوروبا التي استُنزفت كثير من مواردها المعدنية."},
+    {n:7,l:"فرنسا",d:"من دول غرب أوروبا التي استُنزفت كثير من مواردها المعدنية."}
+  ]},
+  {id:"forests", title:"الغابات", color:"#2d6a2e", image:"images/forests.jpg", items:[
+    {n:1,l:"غابات مدارية ممطرة"},{n:2,l:"غابات مدارية ممطرة"},{n:3,l:"غابات البحر المتوسط"},
+    {n:4,l:"غابات موسمية"},{n:5,l:"غابات نفضية"},{n:6,l:"غابات نفضية"},
+    {n:7,l:"غابات نفضية"},{n:8,l:"غابات صنوبرية (مخروطية)"}
+  ]},
+  {id:"water", title:"النظم المائية", color:"#2f6690", image:"images/water_systems.jpg", items:[
+    {n:1,l:"نهر ميكونج"},{n:2,l:"نهر الدانوب"},{n:3,l:"نهر هوانج هو"},{n:4,l:"نهر السين"},
+    {n:5,l:"بحيرة بيكال (نظام مائي عذب)"},{n:6,l:"بحيرة لادوجا (نظام مائي عذب)"},
+    {n:7,l:"بحر العرب"},{n:8,l:"بحر الشمال"},{n:9,l:"البحر المتوسط"},
+    {n:10,l:"الخليج العربي"},{n:11,l:"خليج البنغال"},{n:12,l:"نظام الشعاب المرجانية"},
+    {n:13,l:"نظام المانجروف"},{n:14,l:"نظام الأراضي الرطبة العذبة"}
+  ]}
+];
+
+// build a global pool of all unique labels for fallback distractors
+const allLabels = [...new Set(sections.flatMap(s=>s.items.map(i=>i.l)))];
+
+let activeSection = 0;
+const sectionState = {}; // per-section: {mode, learned:Set, quizOrder, quizIdx, score, answered}
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function initState(sIdx){
+  sectionState[sIdx] = {
+    mode:'learn',
+    learned:new Set(),
+    quizOrder: shuffle(sections[sIdx].items.map((_,i)=>i)),
+    quizIdx:0, score:0, answered:false
+  };
+}
+
+function buildTabs(){
+  const bar = document.getElementById('tabbar');
+  sections.forEach((s,idx)=>{
+    const b = document.createElement('button');
+    b.className='tabbtn'+(idx===0?' active':'');
+    b.style.borderColor = s.color;
+    b.textContent = s.title;
+    b.onclick = ()=>showSection(idx);
+    b.id = 'tab-'+idx;
+    bar.appendChild(b);
+  });
+}
+
+function buildSections(){
+  const wrap = document.getElementById('sections-wrap');
+  sections.forEach((s,idx)=>{
+    initState(idx);
+    const sec = document.createElement('div');
+    sec.className = 'section'+(idx===0?' active':'');
+    sec.id = 'sec-'+idx;
+    sec.innerHTML = `
+      <div class="section-head" style="background:${s.color}">${s.title}</div>
+      <div class="img-wrap"><img src="${s.image}" alt="${s.title}"></div>
+      <div class="modebar">
+        <button class="modebtn active" style="border-color:${s.color}" onclick="setMode(${idx},'learn')" id="mb-learn-${idx}">📖 تعرّف على الأرقام</button>
+        <button class="modebtn" style="border-color:${s.color}" onclick="setMode(${idx},'quiz')" id="mb-quiz-${idx}">📝 اختبر نفسك</button>
+      </div>
+      <div class="learn-area active" id="learn-${idx}">
+        <div class="numgrid" id="numgrid-${idx}"></div>
+        <div class="reveal-panel" id="reveal-${idx}">دوس على أي رقم فوق عشان تعرف يدل على إيه 👆</div>
+        <div class="progress-line" id="learnprog-${idx}"></div>
+      </div>
+      <div class="quiz-area" id="quiz-${idx}">
+        <div class="qstat"><span id="qcounter-${idx}"></span><span id="qscore-${idx}"></span></div>
+        <div class="qcard" id="qcard-${idx}"></div>
+        <div class="qnav">
+          <button class="btn secondary" onclick="restartQuiz(${idx})">🔁 ابدأ من جديد</button>
+          <button class="btn" id="qnext-${idx}" disabled onclick="nextQ(${idx})">التالي ◀</button>
+        </div>
+        <div class="qfinal" id="qfinal-${idx}"></div>
+      </div>
+    `;
+    wrap.appendChild(sec);
+    renderNumGrid(idx);
+    renderQuestion(idx);
+  });
+}
+
+function showSection(idx){
+  activeSection = idx;
+  sections.forEach((s,i)=>{
+    document.getElementById('sec-'+i).classList.toggle('active', i===idx);
+    document.getElementById('tab-'+i).classList.toggle('active', i===idx);
+    document.getElementById('tab-'+i).style.background = i===idx ? s.color : '#fff';
+    document.getElementById('tab-'+i).style.color = i===idx ? '#fff' : '#444';
+  });
+}
+
+function setMode(idx, mode){
+  sectionState[idx].mode = mode;
+  document.getElementById('mb-learn-'+idx).classList.toggle('active', mode==='learn');
+  document.getElementById('mb-quiz-'+idx).classList.toggle('active', mode==='quiz');
+  document.getElementById('learn-'+idx).classList.toggle('active', mode==='learn');
+  document.getElementById('quiz-'+idx).classList.toggle('active', mode==='quiz');
+}
+
+function renderNumGrid(idx){
+  const s = sections[idx];
+  const grid = document.getElementById('numgrid-'+idx);
+  grid.innerHTML = '';
+  s.items.forEach(item=>{
+    const b = document.createElement('button');
+    b.className = 'numbtn';
+    b.textContent = item.n;
+    b.onclick = ()=>revealNum(idx,item);
+    b.id = 'num-'+idx+'-'+item.n;
+    grid.appendChild(b);
+  });
+  updateLearnProgress(idx);
+}
+
+function revealNum(idx, item){
+  const st = sectionState[idx];
+  st.learned.add(item.n);
+  document.querySelectorAll(`#numgrid-${idx} .numbtn`).forEach(b=>b.classList.remove('active-num'));
+  document.getElementById('num-'+idx+'-'+item.n).classList.add('learned','active-num');
+  const panel = document.getElementById('reveal-'+idx);
+  panel.innerHTML = `<span class="num-chip">${item.n}</span> ${item.l}` + (item.d ? `<div style="margin-top:8px;font-size:13.5px;color:#555">${item.d}</div>` : '');
+  updateLearnProgress(idx);
+}
+
+function updateLearnProgress(idx){
+  const s = sections[idx], st = sectionState[idx];
+  document.getElementById('learnprog-'+idx).textContent = `تم التعرّف على ${st.learned.size} من ${s.items.length}`;
+}
+
+function buildQuizQuestion(idx, item){
+  const s = sections[idx];
+  const correct = item.l;
+  let pool = s.items.map(i=>i.l).filter(l=>l!==correct);
+  pool = [...new Set(pool)];
+  if(pool.length < 3){
+    const extra = allLabels.filter(l=>l!==correct && !pool.includes(l));
+    pool = pool.concat(shuffle(extra));
+  }
+  const distractors = shuffle(pool).slice(0,3);
+  const options = shuffle([correct, ...distractors]);
+  return {prompt:`الرقم ${item.n} على الخريطة يشير إلى:`, options, correct, desc:item.d};
+}
+
+function renderQuestion(idx){
+  const s = sections[idx], st = sectionState[idx];
+  const item = s.items[st.quizOrder[st.quizIdx]];
+  const q = buildQuizQuestion(idx, item);
+  document.getElementById('qcounter-'+idx).textContent = `سؤال ${st.quizIdx+1} من ${s.items.length}`;
+  document.getElementById('qscore-'+idx).textContent = `✅ ${st.score}`;
+  const card = document.getElementById('qcard-'+idx);
+  card.innerHTML = `<div class="qprompt">${q.prompt}</div><div class="qopts" id="qopts-${idx}"></div>`;
+  const optsWrap = document.getElementById('qopts-'+idx);
+  q.options.forEach(opt=>{
+    const d = document.createElement('div');
+    d.className = 'qopt';
+    d.textContent = opt;
+    d.onclick = ()=>answerQ(idx, opt, q);
+    optsWrap.appendChild(d);
+  });
+  document.getElementById('qnext-'+idx).disabled = true;
+  st.answered = false;
+  document.getElementById('qfinal-'+idx).style.display = 'none';
+  document.getElementById('qcard-'+idx).style.display = 'block';
+  document.querySelector(`#quiz-${idx} .qnav`).style.display = 'flex';
+}
+
+function answerQ(idx, chosen, q){
+  const st = sectionState[idx];
+  if(st.answered) return;
+  st.answered = true;
+  const opts = document.querySelectorAll(`#qopts-${idx} .qopt`);
+  opts.forEach(el=>{
+    el.classList.add('disabled');
+    if(el.textContent === q.correct) el.classList.add('correct');
+    else if(el.textContent === chosen) el.classList.add('wrong');
+  });
+  if(chosen === q.correct) st.score++;
+  document.getElementById('qscore-'+idx).textContent = `✅ ${st.score}`;
+  document.getElementById('qnext-'+idx).disabled = false;
+}
+
+function nextQ(idx){
+  const s = sections[idx], st = sectionState[idx];
+  st.quizIdx++;
+  if(st.quizIdx >= s.items.length){
+    document.getElementById('qcard-'+idx).style.display = 'none';
+    document.querySelector(`#quiz-${idx} .qnav`).style.display = 'none';
+    const fin = document.getElementById('qfinal-'+idx);
+    fin.style.display = 'block';
+    const pct = Math.round((st.score/s.items.length)*100);
+    const msg = pct>=85 ? '🌟 ممتاز! جاهز تمامًا.' : pct>=60 ? '👍 كويس! راجع تاني اللي غلطت فيه.' : '💪 يلا نرجع لوضع "تعرّف" ونعيد المحاولة!';
+    fin.innerHTML = `<h3>النتيجة: ${st.score} من ${s.items.length} (${pct}%)</h3><p>${msg}</p><button class="btn" onclick="restartQuiz(${idx})">🔁 حاول تاني</button>`;
+  } else {
+    renderQuestion(idx);
+  }
+}
+
+function restartQuiz(idx){
+  const s = sections[idx];
+  sectionState[idx].quizOrder = shuffle(s.items.map((_,i)=>i));
+  sectionState[idx].quizIdx = 0;
+  sectionState[idx].score = 0;
+  renderQuestion(idx);
+}
+
+buildTabs();
+buildSections();
+showSection(0);
+</script>
+</body>
+</html>
